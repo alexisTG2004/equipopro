@@ -1,0 +1,33 @@
+{
+  "id": "equipopro",
+  "name": "EquipoPro - Gestión de equipo de fútbol",
+  "short_name": "EquipoPro",
+  "description": "Coordina partidos, asistencia, pagos de arbitraje y uniformes de tu equipo de fútbol amateur. Funciona 100% sin conexión.",
+  "lang": "es-MX",
+  "dir": "ltr",
+  "start_url": "./index.html?source=pwa",
+  "scope": "./",
+  "display": "standalone",
+  "display_override": ["window-controls-overlay", "standalone"],
+  "orientation": "portrait",
+  "theme_color": "#0f7a3d",
+  "background_color": "#0b1f14",
+  "categories": ["sports", "productivity"],
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icons/maskable-192.png", "sizes": "192x192", "type": "image/png", "purpose": "maskable" },
+    { "src": "icons/maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "screenshots": [
+    { "src": "screenshots/dashboard.png", "sizes": "540x1000", "type": "image/png", "form_factor": "narrow", "label": "Panel principal con el próximo partido" },
+    { "src": "screenshots/asistencia.png", "sizes": "540x1000", "type": "image/png", "form_factor": "narrow", "label": "Convocatoria y asistencia" },
+    { "src": "screenshots/pagos.png", "sizes": "540x1000", "type": "image/png", "form_factor": "narrow", "label": "Control de pagos y uniformes" },
+    { "src": "screenshots/wide.png", "sizes": "1280x800", "type": "image/png", "form_factor": "wide", "label": "EquipoPro en escritorio" }
+  ],
+  "shortcuts": [
+    { "name": "Convocatoria", "short_name": "Asistencia", "url": "./index.html#asistencia", "icons": [{ "src": "icons/icon-192.png", "sizes": "192x192" }] },
+    { "name": "Pagos", "short_name": "Pagos", "url": "./index.html#pagos", "icons": [{ "src": "icons/icon-192.png", "sizes": "192x192" }] }
+  ],
+  "prefer_related_applications": false
+}

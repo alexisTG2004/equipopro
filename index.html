@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>EquipoPro</title>
+  <meta name="description" content="Gestión de equipo de fútbol amateur: partidos, asistencia, pagos y uniformes. Funciona sin conexión.">
+  <meta name="theme-color" content="#0f7a3d">
+  <meta name="color-scheme" content="light dark">
+
+  <!-- PWA -->
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+  <link rel="apple-touch-icon" href="icons/icon-192.png">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="EquipoPro">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="msapplication-TileColor" content="#0f7a3d">
+  <meta name="msapplication-TileImage" content="icons/icon-192.png">
+
+  <link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <img src="icons/icon-192.png" alt="" width="32" height="32">
+      <span>EquipoPro</span>
+    </div>
+    <div class="topbar-actions">
+      <span id="net-status" class="pill pill-ok" title="Estado de conexión">En línea</span>
+      <button id="install-btn" class="btn btn-sm btn-light" hidden>Instalar</button>
+    </div>
+  </header>
+
+  <main id="app" class="container">
+    <!-- DASHBOARD -->
+    <section id="view-inicio" class="view" data-view="inicio">
+      <h1 class="view-title">Panel principal</h1>
+      <article class="card next-match" id="next-match"></article>
+      <div class="grid-2">
+        <article class="card stat">
+          <span class="stat-label">Confirmados</span>
+          <span class="stat-value" id="stat-confirmados">0</span>
+          <span class="stat-sub" id="stat-confirmados-sub"></span>
+        </article>
+        <article class="card stat">
+          <span class="stat-label">Saldo pendiente</span>
+          <span class="stat-value text-danger" id="stat-saldo">$0</span>
+          <span class="stat-sub">equipo completo</span>
+        </article>
+      </div>
+      <article class="card">
+        <h2 class="card-title">Recordatorios</h2>
+        <p class="muted">Activa las notificaciones para recibir avisos de partido.</p>
+        <div class="btn-row">
+          <button class="btn btn-primary" id="notif-enable">Activar notificaciones</button>
+          <button class="btn btn-outline" id="notif-test">Enviar prueba</button>
+        </div>
+      </article>
+    </section>
+
+    <!-- ASISTENCIA -->
+    <section id="view-asistencia" class="view" data-view="asistencia" hidden>
+      <h1 class="view-title">Convocatoria</h1>
+      <p class="muted" id="asistencia-partido"></p>
+      <div class="counters" id="asistencia-counters"></div>
+      <ul class="list" id="asistencia-list"></ul>
+      <form class="card inline-form" id="add-player-form">
+        <input type="text" name="nombre" placeholder="Nombre del jugador" required maxlength="40" aria-label="Nombre del jugador">
+        <input type="number" name="numero" placeholder="#" min="0" max="99" aria-label="Número de playera">
+        <button class="btn btn-primary" type="submit">Agregar</button>
+      </form>
+    </section>
+
+    <!-- PAGOS -->
+    <section id="view-pagos" class="view" data-view="pagos" hidden>
+      <h1 class="view-title">Pagos y uniformes</h1>
+      <article class="card config">
+        <label>Costo inscripción + uniforme
+          <input type="number" id="cfg-inscripcion" min="0" step="10">
+        </label>
+        <label>Cuota arbitraje por jornada
+          <input type="number" id="cfg-arbitraje" min="0" step="5">
+        </label>
+      </article>
+      <div id="pagos-list" class="pagos-grid"></div>
+    </section>
+
+    <!-- CALENDARIO -->
+    <section id="view-calendario" class="view" data-view="calendario" hidden>
+      <h1 class="view-title">Rol de juegos</h1>
+      <div class="tabs" role="tablist">
+        <button class="tab active" data-tab="proximos" role="tab">Próximos</button>
+        <button class="tab" data-tab="resultados" role="tab">Resultados</button>
+        <button class="tab" data-tab="tabla" role="tab">Tabla</button>
+      </div>
+      <div id="cal-content"></div>
+    </section>
+  </main>
+
+  <!-- Modal de abono -->
+  <dialog id="abono-dialog">
+    <form method="dialog" id="abono-form">
+      <h2 id="abono-title">Registrar abono</h2>
+      <label>Concepto
+        <select name="concepto" id="abono-concepto">
+          <option value="inscripcion">Inscripción / uniforme</option>
+          <option value="arbitraje">Arbitraje (jornada)</option>
+        </select>
+      </label>
+      <label id="abono-jornada-wrap" hidden>Jornada
+        <select name="jornada" id="abono-jornada"></select>
+      </label>
+      <label>Monto
+        <input type="number" name="monto" id="abono-monto" min="1" step="1" required>
+      </label>
+      <p class="muted" id="abono-falta"></p>
+      <div class="btn-row">
+        <button class="btn btn-outline" value="cancel" formnovalidate>Cancelar</button>
+        <button class="btn btn-primary" value="ok" id="abono-ok">Guardar</button>
+      </div>
+    </form>
+  </dialog>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <nav class="bottom-nav" aria-label="Secciones">
+    <a href="#inicio" data-nav="inicio" class="active"><span aria-hidden="true">🏠</span>Inicio</a>
+    <a href="#asistencia" data-nav="asistencia"><span aria-hidden="true">✅</span>Asistencia</a>
+    <a href="#pagos" data-nav="pagos"><span aria-hidden="true">💵</span>Pagos</a>
+    <a href="#calendario" data-nav="calendario"><span aria-hidden="true">📅</span>Rol</a>
+  </nav>
+
+  <script src="js/mock-data.js"></script>
+  <script src="js/db.js"></script>
+  <script src="js/sync.js"></script>
+  <script src="js/app.js"></script>
+  <script>
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('sw.js', { scope: './' })
+          .then((reg) => console.log('[EquipoPro] SW registrado', reg.scope))
+          .catch((err) => console.error('[EquipoPro] Error al registrar SW', err));
+      });
+    }
+  </script>
+</body>
+</html>
